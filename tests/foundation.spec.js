@@ -165,27 +165,46 @@ test('mobile navigation and single-use password recovery', async ({ page }) => {
   await page.getByRole('link', { name: 'Forgot password?' }).click()
   expect(bootstraps).toBe(1)
   await page.unroute('**/api/auth/session')
-  await page.getByLabel('Email address').fill(email)
-  const [resetResponse] = await Promise.all([
-  page.waitForResponse(
-    (response) =>
-      response.request().method() === 'POST' &&
-      new URL(response.url()).pathname === '/api/auth/forgot',
-    { timeout: 12000 }
-  ),
-  click(page, 'Send reset link'),
-])
+    await expect(page).toHaveURL(/\/forgot$/)
 
-expect(
-  resetResponse.ok(),
-  `Password reset returned HTTP ${resetResponse.status()}`
-).toBe(true)
+  const emailInput = page.getByLabel('Email address')
+  await expect(emailInput).toBeVisible()
+  await emailInput.fill(email)
+  await expect(emailInput).toHaveValue(email)
 
-await expect(page).toHaveURL(/\/check-email(?:[?#].*)?$/)
+  const resetButton = page.getByRole('button', {
+    name: 'Send reset link',
+    exact: true,
+  })
 
-await expect(
-  page.getByText('Check your inbox', { exact: true })
-).toBeVisible()
+  await expect(resetButton).toBeVisible()
+  await expect(resetButton).toBeEnabled({
+    timeout: 10000,
+  })
+
+  const [resetRequest] = await Promise.all([
+    page.waitForRequest(
+      (request) =>
+        request.method() === 'POST' &&
+        new URL(request.url()).pathname === '/api/auth/forgot',
+      { timeout: 10000 }
+    ),
+    resetButton.click(),
+  ])
+
+  const resetResponse = await resetRequest.response()
+
+  expect(resetResponse).not.toBeNull()
+  expect(
+    resetResponse.ok(),
+    `Password reset returned HTTP ${resetResponse.status()}`
+  ).toBe(true)
+
+  await expect(page).toHaveURL(/\/check-email(?:[?#].*)?$/)
+
+  await expect(
+    page.getByText('Check your inbox', { exact: true })
+  ).toBeVisible()
   const outbox = '.local/test/mail'
   const mail = JSON.parse(await readFile(outbox + '/' + (await readdir(outbox)).sort().at(-1), 'utf8'))
   expect(mail.email).toBe(email)
