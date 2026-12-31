@@ -1,3 +1,4 @@
+import { chatConsent, plainChat } from './chatConsent'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Markdown from 'react-markdown'
@@ -330,6 +331,12 @@ export default function Assistant({ controls, dock = false, close }) {
   function resetContext() {
     setSelection(none)
   }
+  function reviewOrSend(item) {
+    if (plainChat(item) && chatConsent(user, space)) return send(item.data, item.preview)
+    setReview(item)
+    setModal('review')
+  }
+
   async function send(data, preview) {
     if (sending.current) return
     sending.current = true
@@ -404,8 +411,7 @@ export default function Assistant({ controls, dock = false, close }) {
       setLoading(true)
       try {
         const preview = await request('/ai/preview', 'POST', data)
-        setReview({ data, preview, live })
-        setModal('review')
+        await reviewOrSend({ data, preview, live })
       } catch (e) {
         setError(e.message)
       } finally {
@@ -655,8 +661,7 @@ export default function Assistant({ controls, dock = false, close }) {
                             setLoading(true)
                             request('/ai/preview', 'POST', data)
                               .then((preview) => {
-                                setReview({ data, preview, live: true })
-                                setModal('review')
+                                return reviewOrSend({ data, preview, live: true })
                               })
                               .catch((e) => setError(e.message))
                               .finally(() => setLoading(false))

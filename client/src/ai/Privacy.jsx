@@ -1,3 +1,4 @@
+import { chatConsent, plainChat } from './chatConsent'
 import { useState, useEffect } from 'react'
 import { useSpace } from '../Space'
 import { Alert, Busy, Dialog } from '../components/UI'
@@ -12,7 +13,8 @@ export const labels = {
   profile: 'Preferred explanation style',
 }
 export function Privacy({ saved }) {
-  const { request, notify } = useSpace()
+  const { request, notify, user, space } = useSpace()
+  const [, refresh] = useState(0)
   const [prefs, setPrefs] = useState()
   const { busy, error, run } = useAction()
   useEffect(() => {
@@ -25,6 +27,21 @@ export function Privacy({ saved }) {
         Choose what you can attach to a request. You’ll select the context each time and review it
         before sending. Private and group messages are always excluded.
       </p>
+      {chatConsent(user, space) && (
+        <div className="stack">
+          <p className="help">Plain chat goes directly to Gemini in this workspace on this browser.</p>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              chatConsent(user, space, false)
+              refresh((n) => n + 1)
+            }}
+          >
+            Ask before every Gemini message
+          </button>
+        </div>
+      )}
       <Alert>{error}</Alert>
       {prefs ? (
         <>
@@ -158,6 +175,9 @@ export function ChooseContext({ meta, selection, apply, close, hasChat, privacy 
 }
 export function Consent({ review, send, close }) {
   const { live, preview } = review
+  const { user, space, notify } = useSpace()
+  const [remember, setRemember] = useState(false)
+  const plain = plainChat(review)
   return (
     <Dialog title={live ? 'Review before sending' : 'Review selected context'} close={close}>
       <div className="stack">
@@ -166,7 +186,25 @@ export function Consent({ review, send, close }) {
             ? 'Google may use unpaid requests for product improvement and human review. Send only non-personal, non-confidential information.'
             : 'This runs locally. Nothing is sent to Google.'}
         </p>
-        <pre className="ai-preview">{JSON.stringify(preview.input, null, 2)}</pre>
+        {plain ? (
+          <>
+            <pre className="ai-preview">{preview.input.prompt}</pre>
+            <label className="setting-row">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              Remember my choice for plain chat in this workspace on this browser.
+            </label>
+            <p className="help">
+              You’ll still review attached data and task requests. Change this in Settings under AI
+              privacy.
+            </p>
+          </>
+        ) : (
+          <pre className="ai-preview">{JSON.stringify(preview.input, null, 2)}</pre>
+        )}
         <p className="help">
           Responses are saved to your private AI history in this workspace. You can delete a chat at any
           time.
@@ -175,7 +213,14 @@ export function Consent({ review, send, close }) {
           <button className="secondary" onClick={close}>
             Cancel
           </button>
-          <button className="primary" onClick={send}>
+          <button
+            className="primary"
+            onClick={() => {
+              if (plain && remember && !chatConsent(user, space, true))
+                notify('Could not remember consent. You’ll be asked again.')
+              send()
+            }}
+          >
             {live ? 'Send to Gemini' : 'Continue locally'}
           </button>
         </div>
