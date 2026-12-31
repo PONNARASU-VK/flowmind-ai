@@ -166,8 +166,26 @@ test('mobile navigation and single-use password recovery', async ({ page }) => {
   expect(bootstraps).toBe(1)
   await page.unroute('**/api/auth/session')
   await page.getByLabel('Email address').fill(email)
-  await click(page, 'Send reset link')
-  await expect(page.getByText('Check your inbox', { exact: true })).toBeVisible()
+  const [resetResponse] = await Promise.all([
+  page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/auth/forgot',
+    { timeout: 12000 }
+  ),
+  click(page, 'Send reset link'),
+])
+
+expect(
+  resetResponse.ok(),
+  `Password reset returned HTTP ${resetResponse.status()}`
+).toBe(true)
+
+await expect(page).toHaveURL(/\/check-email(?:[?#].*)?$/)
+
+await expect(
+  page.getByText('Check your inbox', { exact: true })
+).toBeVisible()
   const outbox = '.local/test/mail'
   const mail = JSON.parse(await readFile(outbox + '/' + (await readdir(outbox)).sort().at(-1), 'utf8'))
   expect(mail.email).toBe(email)
