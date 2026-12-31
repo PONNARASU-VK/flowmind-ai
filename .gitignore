@@ -1,0 +1,66 @@
+# Credentials and local mail, sessions and PostgreSQL clusters
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+.local/
+secrets/
+.npmrc
+*.pem
+*.p12
+*.pfx
+*.key
+*.jks
+*.crt
+id_rsa*
+id_ed25519*
+credentials*.json
+*service-account*.json
+*serviceAccount*.json
+
+# Dependencies and compiled output
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+*.tsbuildinfo
+
+# Test artifacts and diagnostics
+coverage/
+playwright-report/
+test-results/
+blob-report/
+logs/
+*.log
+*.log.*
+*.pid
+*.har
+report.*.json
+
+# Database exports, archives and handover artifacts
+backups/
+*.fmbackup
+*.dump
+*.backup
+*.bak
+*.db
+*.sqlite*
+*.sql
+!server/database/migrations/*.sql
+*.zip
+*.tar
+*.gz
+*.7z
+output/
+*.pdf
+*Handbook*.html
+
+# Workstation metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

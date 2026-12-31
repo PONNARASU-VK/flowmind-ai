@@ -1,0 +1,141 @@
+.auth {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 51% 49%;
+}
+.identity {
+  position: relative;
+  border-right: 1px solid var(--line);
+  padding: clamp(36px, 6.5vh, 65px) 0 0 5.4vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.tagline {
+  margin: clamp(60px, 13vh, 156px) 0 32px;
+  font-size: clamp(48px, 4.86vw, 84px);
+  line-height: 1.09;
+  letter-spacing: -0.056em;
+}
+.signin-art {
+  width: 117%;
+  margin: auto 0 4vh -5.4vw;
+  mask-image: linear-gradient(90deg, white 71%, transparent);
+  user-select: none;
+}
+.auth-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 62px 5vw;
+}
+.auth-inner {
+  max-width: 450px;
+  width: 100%;
+  animation: reveal 0.22s ease-out;
+}
+.auth-inner .subtitle {
+  margin-bottom: 37px;
+}
+.auth-inner .primary {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  margin-top: 7px;
+}
+.auth-inner .help {
+  color: var(--dim);
+  margin-top: -4px;
+}
+.security-check {
+  text-align: center;
+  color: var(--sub);
+  font-size: 13px;
+}
+.security-check button {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.remember {
+  font-size: 14px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.remember label {
+  cursor: pointer;
+  gap: 8px;
+}
+.auth-link {
+  text-align: center;
+  color: var(--sub);
+  margin-top: 27px;
+}
+.auth-link a {
+  font-weight: 650;
+}
+.hint {
+  font-size: 13px;
+  color: var(--dim);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 34px;
+}
+.mail-check {
+  margin-bottom: 28px;
+}
+@media (max-width: 1000px) {
+  .auth {
+    grid-template-columns: 44% 56%;
+  }
+  .identity {
+    padding-left: 4vw;
+  }
+  .tagline {
+    font-size: 4.45vw;
+  }
+  .auth-content {
+    padding-inline: 4vw;
+  }
+}
+@media (max-width: 780px) {
+  .auth {
+    display: block;
+    position: relative;
+    padding-bottom: 80px;
+  }
+  .identity {
+    border: none;
+    padding: 34px 7%;
+    position: static;
+  }
+  .tagline {
+    display: none;
+  }
+  .signin-art {
+    position: absolute;
+    width: 100%;
+    height: 130px;
+    inset: auto 0 0;
+    margin: 0;
+    object-fit: cover;
+    object-position: center 68%;
+    opacity: 0.65;
+    mask-image: linear-gradient(0deg, white, transparent 100%);
+  }
+  .auth-content {
+    padding: clamp(38px, 10vh, 86px) 7% 65px;
+  }
+  .auth-content:has(.pair) {
+    padding-top: 22px;
+  }
+  .auth-inner .stack {
+    gap: 19px;
+  }
+  .auth-inner .subtitle {
+    margin-bottom: 28px;
+  }
+  .auth-link {
+    font-size: 15px;
+  }
+}
